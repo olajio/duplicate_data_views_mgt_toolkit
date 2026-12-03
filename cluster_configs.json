@@ -1,0 +1,16 @@
+{
+  "deployments": [
+    {
+      "name": "REPLACE_WITH_DEPLOYMENT_NAME_1",
+      "elasticsearch_url": "https://REPLACE_ME.es.REGION.example.com:9243",
+      "kibana_url": "https://REPLACE_ME.kb.REGION.example.com:9243",
+      "api_key": "REPLACE_WITH_API_KEY"
+    },
+    {
+      "name": "REPLACE_WITH_DEPLOYMENT_NAME_2",
+      "elasticsearch_url": "https://REPLACE_ME.es.REGION.example.com:9243",
+      "kibana_url": "https://REPLACE_ME.kb.REGION.example.com:9243",
+      "api_key": "REPLACE_WITH_API_KEY"
+    }
+  ]
+}
