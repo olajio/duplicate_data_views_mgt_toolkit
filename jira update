@@ -1,0 +1,10 @@
+Status: In progress
+Done: Reviewed the existing duplicate data views toolkit and confirmed the scope for One Main Financial (OMF).
+Today:
+
+Port the duplicate-detection scripts to the new OMF repo, using the same duplicate criteria as before.
+Update the scripts for Elasticsearch/Kibana 8.18.
+Replace AWS credential lookup with a local cluster_configs.json holding the deployment name, ES URL, Kibana URL and API key. These will be placeholders until I fill them in.
+Run the scripts directly with Python, with no Ansible for now.
+Next: Fill in real credentials, run a dry-run against the OMF cluster, and review the duplicates found.
+Blockers: None.
