@@ -1,0 +1,439 @@
+{
+  "data_view": [
+    {
+      "id": "00cc332b-636b-5b84-bc4b-ffbdf9dc8164",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_host_subcomponent",
+      "typeMeta": {},
+      "name": "Host Subcomponent"
+    },
+    {
+      "id": "1eaba05b-e5a1-552a-bb9b-8f37040abbc4",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_hwam_current",
+      "typeMeta": {},
+      "name": "HWAM Current"
+    },
+    {
+      "id": "e547b6d2-2566-5d29-a358-fcce80ab46c9",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_mur_current",
+      "typeMeta": {},
+      "name": "MUR Current"
+    },
+    {
+      "id": "b9cfca19-054d-539a-bd79-ca59ba985f64",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_swam_current",
+      "typeMeta": {},
+      "name": "SWAM Current"
+    },
+    {
+      "id": "0809c550-e7c4-5ced-88ba-ce8d740522df",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_vuln_current",
+      "typeMeta": {},
+      "name": "VULN Current"
+    },
+    {
+      "id": "24f4aa10-c339-5c43-9e57-beea7af5046d",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_csm_current",
+      "typeMeta": {},
+      "name": "CSM Current"
+    },
+    {
+      "id": "0a8bb56c-30d1-5041-a2ca-de68820caecc",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_synonyms_dictionary",
+      "name": "Synonyms Dictionary"
+    },
+    {
+      "id": "e0d9f9eb-9a21-5977-9c99-3ea24a5309cf",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_system_boundary_current",
+      "typeMeta": {},
+      "name": "System Boundary Current"
+    },
+    {
+      "id": "ed1d7a44-fb9f-5cbf-bd01-d908103c4fd1",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_*",
+      "typeMeta": {},
+      "name": "cdm_*"
+    },
+    {
+      "id": "9d2f2350-e314-5d0b-88ac-5d92f5787772",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_hwam_trending",
+      "typeMeta": {},
+      "name": "HWAM Trending"
+    },
+    {
+      "id": "1bec05f6-9d4b-51a8-b488-d16584f49882",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_swam_trending",
+      "typeMeta": {},
+      "name": "SWAM Trending"
+    },
+    {
+      "id": "ff82f8b2-8fee-52cf-89a0-23607894944d",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_csm_trending",
+      "typeMeta": {},
+      "name": "CSM Trending"
+    },
+    {
+      "id": "88afe2a3-85ef-5828-86fb-6f124c703dc8",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_vuln_trending",
+      "typeMeta": {},
+      "name": "VULN Trending"
+    },
+    {
+      "id": "4c40c661-f713-5038-bb13-34c00ed45888",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_cve_dictionary",
+      "typeMeta": {},
+      "name": "CVE Dictionary"
+    },
+    {
+      "id": "2d3d2f39-5ddd-543c-8251-2511bfc5d6d7",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_cyhy_vuln",
+      "typeMeta": {},
+      "name": "CyHy Vuln"
+    },
+    {
+      "id": "20369f1e-710e-5e4d-b852-280052f73e99",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_mdr_trending",
+      "typeMeta": {},
+      "name": "MDR Trending"
+    },
+    {
+      "id": "2365772a-95c6-590e-b70b-91134d7d3e5e",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_device_scan",
+      "typeMeta": {},
+      "name": "Device Scan"
+    },
+    {
+      "id": "2582dc34-50f8-5ac2-8cbc-0b9cd44da3c1",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_organization_current",
+      "typeMeta": {},
+      "name": "Organization Current"
+    },
+    {
+      "id": "a3976498-47d6-5de6-882f-dca356cd8a26",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_mdr",
+      "typeMeta": {},
+      "name": "MDR"
+    },
+    {
+      "id": "b3f0fc1a-72fc-54d4-b94f-47084effda61",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_cpe_dictionary",
+      "typeMeta": {},
+      "name": "CPE Dictionary"
+    },
+    {
+      "id": "3583c132-867d-579b-8b16-8b6d41adcaf6",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_stig_dictionary",
+      "typeMeta": {},
+      "name": "STIG Dictionary"
+    },
+    {
+      "id": "2f9a6fc1-5613-4c0c-8993-e80864627ba8",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_hwam_current",
+      "typeMeta": {},
+      "name": "BOD23-01 HWAM Current"
+    },
+    {
+      "id": "332360f1-e01b-57e4-aa32-856de73ca3d8",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_cyhy_domain_trending",
+      "typeMeta": {},
+      "name": "CyHy Domain Trending"
+    },
+    {
+      "id": "3964008d-d027-5baa-b8ed-158c5b52441b",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "data_dictionary",
+      "typeMeta": {},
+      "name": "Data Dictionary"
+    },
+    {
+      "id": "c0848982-92a9-5a7a-977a-be516dc22b59",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_host_interface",
+      "typeMeta": {},
+      "name": "Host Interface"
+    },
+    {
+      "id": "3a7863d2-2732-54cf-a93c-f7d458cbf7e7",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_vuln_all",
+      "typeMeta": {},
+      "name": "VULN All"
+    },
+    {
+      "id": "4408af6e-7ee0-5cff-867d-af72b9d8007f",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_threat",
+      "typeMeta": {},
+      "name": "Threat Dictionary"
+    },
+    {
+      "id": "492f993d-5801-5cf4-b053-14a33b9b9ab7",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_cyhy_vuln_trending",
+      "typeMeta": {},
+      "name": "CyHy Vuln Trending"
+    },
+    {
+      "id": "c3f0d0b0-2274-573f-8b49-368590a1dcb4",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_aim",
+      "typeMeta": {},
+      "name": "AIM"
+    },
+    {
+      "id": "55b98f07-97ca-57b2-b8a0-98d2446de90c",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_kev_dictionary",
+      "typeMeta": {},
+      "name": "KEV Dictionary"
+    },
+    {
+      "id": "56abd913-8f3a-53a1-a8e3-370bed7f7744",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_system_boundary_trending",
+      "typeMeta": {},
+      "name": "System Boundary Trending"
+    },
+    {
+      "id": "5f9d0bb5-ccbc-5470-b08e-356e1fa68287",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_hwam_all",
+      "typeMeta": {},
+      "name": "HWAM All"
+    },
+    {
+      "id": "60d1d8fb-b913-5bf4-ac12-7fbeb8d942e0",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_mdr_all",
+      "typeMeta": {},
+      "name": "MDR All"
+    },
+    {
+      "id": "64535a55-c9a6-5261-b268-f122b7d8b294",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_mav_dictionary",
+      "typeMeta": {},
+      "name": "MAV Dictionary"
+    },
+    {
+      "id": "6b5a0243-b078-582b-834d-748c54be61d3",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_cyhy_domain_ssl",
+      "typeMeta": {},
+      "name": "CyHy Domain SSL"
+    },
+    {
+      "id": "7024c7a4-14c4-52c6-8235-989f033716c0",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "*",
+      "typeMeta": {},
+      "name": "*"
+    },
+    {
+      "id": "899310bf-9f8a-5515-86aa-7dfb47ea3c06",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_csm_all",
+      "typeMeta": {},
+      "name": "CSM All"
+    },
+    {
+      "id": "90a5a283-c16e-54d0-97c7-8d633d1cacc7",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_cyhy_host_scans_trending",
+      "typeMeta": {},
+      "name": "CyHy Host Scans Trending"
+    },
+    {
+      "id": "92569ea9-e9fc-5c05-aa87-efcba8c9825a",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_software_dictionary",
+      "typeMeta": {},
+      "name": "Software Dictionary"
+    },
+    {
+      "id": "94a2f905-4101-5d66-ae30-a8fd1f3f1850",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_cyhy_domain",
+      "typeMeta": {},
+      "name": "CyHy Domain"
+    },
+    {
+      "id": "97469d67-28e6-58d1-8018-bb742d1dafd1",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_vuln_remediated",
+      "typeMeta": {},
+      "name": "VULN Remediated"
+    },
+    {
+      "id": "a1fb11e1-af14-5bab-a676-4f1f6510eec8",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_cyhy_host_scans",
+      "typeMeta": {},
+      "name": "CyHy Host Scans"
+    },
+    {
+      "id": "af8976e6-cd0c-5655-a9b5-e31e992c47db",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_directive_dictionary",
+      "typeMeta": {},
+      "name": "Directive Dictionary"
+    },
+    {
+      "id": "b7389d50-c4ec-597a-8573-19fa81d854da",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_device_scan_trending",
+      "typeMeta": {},
+      "name": "Device Scan Trending"
+    },
+    {
+      "id": "c66ed9f5-f8a3-55c7-abcc-c9cd3a8c444c",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_cyhy_domain_ssl_trending",
+      "typeMeta": {},
+      "name": "CyHy Domain SSL Trending"
+    },
+    {
+      "id": "c896bcef-d621-5b5c-8bf2-7691b89d31d0",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_swam_all",
+      "typeMeta": {},
+      "name": "SWAM All"
+    },
+    {
+      "id": "d015668a-899d-5e10-a8e0-8ea957f786c0",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "cdm_vuln_false_positive",
+      "name": "VULN False Positive"
+    },
+    {
+      "id": "logs-*",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "logs-*"
+    },
+    {
+      "id": "metrics-*",
+      "namespaces": [
+        "cdm_dbaas-ss-cdm"
+      ],
+      "title": "metrics-*"
+    }
+  ]
+}

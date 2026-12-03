@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+backups/
+duplicate_dataviews_*.log
+cleanup_dataviews_*.log
+find_*.csv
+find_*.json
