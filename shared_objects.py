@@ -52,3 +52,26 @@ def get_shared_spaces(kibana_url, space_id, headers, verify_ssl=True, max_retrie
                             f"(attempt {attempt + 1}/{max_retries}): {e}")
         time.sleep(2 ** attempt)
     return None
+
+
+def choose_keep(ids, ref_counts, shared_ids):
+    """
+    Pick the data view to keep from one duplicate group.
+
+    A shared data view wins: its other spaces' references are invisible from
+    here, so it is the one that must survive. Among unshared copies the
+    most-referenced wins, as before.
+
+    Returns (keep_id, group_blocked). group_blocked is True when the group has
+    more than one shared copy: a shared copy is never deleted, so nothing in
+    such a group is deleted or repointed; it needs a human decision.
+    """
+    shared_in_group = [i for i in ids if i in shared_ids]
+    pool = shared_in_group or list(ids)
+    keep_id = max(pool, key=lambda i: ref_counts.get(i, 0))
+    return keep_id, len(shared_in_group) > 1
+
+
+def pattern_differs(keep_title, other_title):
+    """True when two data views point at different index patterns."""
+    return (keep_title or "") != (other_title or "")

@@ -28,6 +28,18 @@ python cleanup_duplicate_dataviews.py --deployments <name> --execute        # pr
 Omit `--deployments` (or pass `all`) to use every deployment in the config. Other flags: `--spaces`,
 `--config`, `--no-verify-ssl`, `--verbose`, `--backup-dir`. Cleanup writes NDJSON backups before deleting.
 
+## What gets kept, deleted, or left for review
+
+A duplicate is the same data view **name** within a space.
+
+- **KEEP**: a data view shared into other spaces if there is one, otherwise the most-referenced.
+- **SAFE TO DELETE / repointed then deleted**: unshared copies with the same name *and* the same index pattern as the KEEP.
+- **REVIEW (SHARED)**, **REVIEW (SHARED GROUP)**: a shared copy is never deleted. A group with several shared copies is left untouched.
+- **REVIEW (PATTERN DIFFERS)**: same name, different index pattern. Not deleted automatically; a human decides.
+- IDs starting `cdm-cdm` are protected and never deleted.
+
+Reference counts are per space, which is why shared data views are never treated as safe to delete.
+
 ## Tests
 ```bash
 python -m pytest tests

@@ -47,7 +47,7 @@ import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # Deployment details come from a local JSON file (no AWS).
-from shared_objects import get_shared_spaces
+from shared_objects import get_shared_spaces, choose_keep, pattern_differs
 from cluster_config import resolve_deployments, get_headers, DEFAULT_CONFIG_FILE
 # Shared duplicate-identity and protection rules. Kept in one module so this
 # report cannot disagree with what the cleanup tool would actually do.
@@ -501,9 +501,15 @@ def label_results(all_results):
         groups[key].append(r)
 
     for key, entries in groups.items():
-        # KEEP is the most-referenced ID (matches the cleanup tool).
-        entries_sorted = sorted(entries, key=lambda e: e["reference_count"], reverse=True)
-        keep_id = entries_sorted[0]["data_view_id"]
+        # KEEP: a shared data view first, otherwise the most-referenced ID
+        # (matches the cleanup tool).
+        keep_id, group_blocked = choose_keep(
+            [e["data_view_id"] for e in entries],
+            {e["data_view_id"]: e["reference_count"] for e in entries},
+            {e["data_view_id"] for e in entries if e.get("shared_with")},
+        )
+        keep_title = next(e.get("data_view_title") for e in entries
+                          if e["data_view_id"] == keep_id)
         # Will cleanup need to reassign the space default? Yes when the
         # current default is a duplicate in this group and it is not the KEEP.
         # A protected default stays put: cleanup never deletes it, so there is
@@ -523,9 +529,14 @@ def label_results(all_results):
             if entry.get("is_protected") and not is_keep:
                 entry["action"] = "PROTECTED"
             elif entry.get("shared_with") and not is_keep:
-                # Shared into other spaces: its reference count only covers
-                # this space, and deleting it is not scoped to this space.
+                # A second shared copy: never deleted, and the group needs a
+                # human decision about which shared copy survives.
                 entry["action"] = "REVIEW (SHARED)"
+            elif group_blocked and not is_keep:
+                entry["action"] = "REVIEW (SHARED GROUP)"
+            elif not is_keep and pattern_differs(keep_title, entry.get("data_view_title")):
+                # Same name, different index pattern: may not be redundant.
+                entry["action"] = "REVIEW (PATTERN DIFFERS)"
             elif is_keep and is_default:
                 entry["action"] = "KEEP (DEFAULT)"
             elif is_keep and reassign_default:
@@ -600,6 +611,8 @@ def print_results(all_results, scan_stats=None):
                     "PROTECTED": 2,
                     "REVIEW (WAS DEFAULT)": 3,
                     "REVIEW (SHARED)": 3,
+                    "REVIEW (SHARED GROUP)": 3,
+                    "REVIEW (PATTERN DIFFERS)": 3,
                     "REVIEW": 3,
                     "SAFE TO DELETE (WAS DEFAULT)": 4,
                     "SAFE TO DELETE": 4,
@@ -625,6 +638,12 @@ def print_results(all_results, scan_stats=None):
                         tag = "  ← SAFE TO DELETE"
                     elif action == "REVIEW (WAS DEFAULT)":
                         tag = "  ← REVIEW (has refs; currently DEFAULT — cleanup reassigns first)"
+                    elif action == "REVIEW (SHARED GROUP)":
+                        tag = ("  ← REVIEW (group has several shared copies; "
+                               "nothing in it will be deleted)")
+                    elif action == "REVIEW (PATTERN DIFFERS)":
+                        tag = ("  ← REVIEW (index pattern differs from the KEEP; "
+                               "cleanup will NOT delete it)")
                     elif action == "REVIEW (SHARED)":
                         spaces_txt = ", ".join(entry.get("shared_with", []))
                         tag = (f"  ← REVIEW (SHARED with: {spaces_txt} — refs counted in "

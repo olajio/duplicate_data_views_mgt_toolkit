@@ -9,26 +9,50 @@ import find_duplicate_dataviews as find  # noqa: E402
 import shared_objects  # noqa: E402
 
 
-def entry(dv_id, refs, shared=None):
+def entry(dv_id, refs, shared=None, title="t"):
     return {"deployment": "d", "space_id": "default", "data_view_name": "n",
             "data_view_id": dv_id, "reference_count": refs, "is_default": False,
-            "is_protected": False, "shared_with": shared or []}
+            "is_protected": False, "shared_with": shared or [],
+            "data_view_title": title}
 
 
 class SharedLabels(unittest.TestCase):
-    def test_shared_zero_ref_duplicate_is_review_not_safe(self):
-        rows = [entry("keep", 3), entry("shared", 0, ["csoc", "insider-risk-program"]),
-                entry("plain", 0)]
+    def label(self, rows):
         find.label_results(rows)
-        actions = {r["data_view_id"]: r["action"] for r in rows}
-        self.assertEqual(actions["keep"], "KEEP")
-        self.assertEqual(actions["shared"], "REVIEW (SHARED)")
-        self.assertEqual(actions["plain"], "SAFE TO DELETE")
+        return {r["data_view_id"]: r["action"] for r in rows}
 
-    def test_shared_keep_stays_keep(self):
-        rows = [entry("keep", 3, ["csoc"]), entry("plain", 0)]
-        find.label_results(rows)
-        self.assertEqual(rows[0]["action"], "KEEP")
+    def test_shared_copy_is_kept_even_with_fewer_references(self):
+        rows = [entry("plain", 5), entry("shared", 0, ["csoc"])]
+        actions = self.label(rows)
+        self.assertEqual(actions["shared"], "KEEP")
+        self.assertEqual(actions["plain"], "REVIEW")  # has refs: repointed, then deleted
+
+    def test_unshared_zero_ref_copy_is_safe_when_a_shared_copy_is_kept(self):
+        rows = [entry("shared", 0, ["csoc"]), entry("plain", 0)]
+        self.assertEqual(self.label(rows)["plain"], "SAFE TO DELETE")
+
+    def test_two_shared_copies_block_the_whole_group(self):
+        rows = [entry("s1", 0, ["csoc"]), entry("s2", 0, ["csoc"]), entry("plain", 0)]
+        actions = self.label(rows)
+        self.assertEqual(actions["plain"], "REVIEW (SHARED GROUP)")
+        self.assertNotIn("SAFE", " ".join(actions.values()))
+
+    def test_differing_pattern_is_review_not_safe(self):
+        rows = [entry("shared", 0, ["csoc"], title="logs-a-prod"),
+                entry("plain", 0, title="logs-a-*")]
+        self.assertEqual(self.label(rows)["plain"], "REVIEW (PATTERN DIFFERS)")
+
+    def test_same_pattern_copy_stays_safe(self):
+        rows = [entry("keep", 3, title="x-*"), entry("dup", 0, title="x-*")]
+        self.assertEqual(self.label(rows)["dup"], "SAFE TO DELETE")
+
+
+class ChooseKeep(unittest.TestCase):
+    def test_rules(self):
+        ck = shared_objects.choose_keep
+        self.assertEqual(ck(["a", "b"], {"a": 5, "b": 0}, set()), ("a", False))
+        self.assertEqual(ck(["a", "b"], {"a": 5, "b": 0}, {"b"}), ("b", False))
+        self.assertEqual(ck(["a", "b", "c"], {"b": 1, "c": 2}, {"b", "c"}), ("c", True))
 
 
 class SharedLookup(unittest.TestCase):

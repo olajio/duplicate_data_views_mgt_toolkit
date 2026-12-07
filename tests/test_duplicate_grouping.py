@@ -191,13 +191,18 @@ class CleanupGrouping(unittest.TestCase):
 
     def test_same_name_plans_a_delete(self):
         extra = "dddddddd-0000-0000-0000-000000000004"
-        payload = with_extra(load_payload(), {"id": extra, "title": "cdm_hwam_current_v2", "name": "HWAM Current"})
+        payload = with_extra(load_payload(), {"id": extra, "title": "cdm_hwam_current", "name": "HWAM Current"})
         plan = plan_cleanup(payload)
         self.assertEqual(len(plan), 1)
         self.assertEqual(plan[0]["group_name"], "HWAM Current")
         planned = {plan[0]["keep_id"]} | {d["id"] for d in plan[0]["duplicates"]}
         self.assertEqual(planned, {HWAM_CURRENT, extra})
         self.assertNotIn(BOD_HWAM_CURRENT, planned)
+
+    def test_same_name_but_different_index_pattern_is_left_for_review(self):
+        extra = "dddddddd-0000-0000-0000-000000000004"
+        payload = with_extra(load_payload(), {"id": extra, "title": "cdm_hwam_current_v2", "name": "HWAM Current"})
+        self.assertEqual(plan_cleanup(payload), [])
 
     def test_protected_is_left_out_of_the_plan(self):
         protected = "cdm-cdm_hwam_current"

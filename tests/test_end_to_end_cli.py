@@ -29,7 +29,7 @@ FIXTURE = os.path.join(HERE, "fixtures", "self_service_agency_dashboard.json")
 HWAM_CURRENT = "1eaba05b-e5a1-552a-bb9b-8f37040abbc4"       # name "HWAM Current"
 BOD_HWAM_CURRENT = "2f9a6fc1-5613-4c0c-8993-e80864627ba8"   # name "BOD23-01 HWAM Current"
 INJECTED = "eeeeeeee-0000-0000-0000-000000000005"
-SAME_NAME_DUPLICATE = [{"id": INJECTED, "title": "cdm_hwam_current_v2", "name": "HWAM Current"}]
+SAME_NAME_DUPLICATE = [{"id": INJECTED, "title": "cdm_hwam_current", "name": "HWAM Current"}]
 
 # Exactly what the find playbook ran in production for cdm-occ.
 FIND_ARGS = ["--deployments", "cdm-occ",

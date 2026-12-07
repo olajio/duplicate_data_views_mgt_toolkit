@@ -37,7 +37,7 @@ import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # Deployment details come from a local JSON file (no AWS).
-from shared_objects import get_shared_spaces
+from shared_objects import get_shared_spaces, choose_keep, pattern_differs
 from cluster_config import resolve_deployments, get_headers, DEFAULT_CONFIG_FILE
 # Shared duplicate-identity and protection rules. Kept in one module so what
 # this tool deletes cannot diverge from what the scanner reported.
@@ -542,6 +542,7 @@ def process_space(deployment_name, kibana_url, space_id, space_name, headers,
     # promoting a KEEP data view to be the new space default.
     id_to_name = {dv["id"]: get_data_view_name(dv) for dv in data_views}
     id_to_time_field = {dv["id"]: get_time_field(dv) for dv in data_views}
+    id_to_title = {dv["id"]: dv.get("title") for dv in data_views}
 
     space_plan = []
     for dv_name, ids in duplicates.items():
@@ -551,7 +552,13 @@ def process_space(deployment_name, kibana_url, space_id, space_name, headers,
         # If the current space default happens to be one of the duplicates we
         # are about to delete, its default status will be reassigned to the
         # KEEP candidate right before the delete (see execution loop below).
-        keep_id = max(ids, key=lambda x: ref_counts.get(x, 0))
+        # A shared data view wins; otherwise the most-referenced.
+        keep_id, group_blocked = choose_keep(ids, ref_counts, set(shared_map))
+        if group_blocked:
+            logging.info(f"    🔗 '{dv_name}': several shared copies — group left untouched "
+                         f"for a human decision")
+            stats["skipped"] += len(ids) - 1
+            continue
 
         plan_item = {
             "deployment": deployment_name,
@@ -591,6 +598,15 @@ def process_space(deployment_name, kibana_url, space_id, space_name, headers,
                 stats["skipped"] += 1
                 continue
 
+            if pattern_differs(id_to_title.get(keep_id), id_to_title.get(dv_id)):
+                logging.info(
+                    f"    🔎 Index pattern differs from KEEP "
+                    f"('{id_to_title.get(dv_id)}' vs '{id_to_title.get(keep_id)}'), "
+                    f"leaving for human review: {dv_id}"
+                )
+                stats["skipped"] += 1
+                continue
+
             refs = ref_counts.get(dv_id, 0)
             is_default = dv_id == default_dv_id
 
@@ -614,7 +630,7 @@ def process_space(deployment_name, kibana_url, space_id, space_name, headers,
             space_plan.append(plan_item)
 
     if not space_plan:
-        logging.info(f"  Nothing actionable in space '{space_name}' (all duplicates protected or shared).")
+        logging.info(f"  Nothing actionable in space '{space_name}' (everything left is protected, shared or has a differing index pattern).")
         return stats
 
     present_cleanup_plan(space_plan, dry_run=dry_run)
