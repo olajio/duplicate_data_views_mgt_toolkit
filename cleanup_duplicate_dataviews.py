@@ -37,6 +37,7 @@ import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # Deployment details come from a local JSON file (no AWS).
+from shared_objects import get_shared_spaces
 from cluster_config import resolve_deployments, get_headers, DEFAULT_CONFIG_FILE
 # Shared duplicate-identity and protection rules. Kept in one module so what
 # this tool deletes cannot diverge from what the scanner reported.
@@ -522,6 +523,16 @@ def process_space(deployment_name, kibana_url, space_id, space_name, headers,
 
     logging.info(f"  Found {len(duplicates)} duplicate group(s) in '{space_name}'")
 
+    # A data view shared into other spaces has references this space cannot
+    # see, and deleting it is not scoped to this space. Never delete one. If
+    # the lookup fails we cannot tell, so touch nothing in this space.
+    shared_map = get_shared_spaces(kibana_url, space_id, headers, verify_ssl)
+    if shared_map is None:
+        logging.error(f"  Could not check shared data views in '{space_name}'; "
+                      f"skipping the whole space rather than risk deleting a shared one.")
+        stats["errors"] += 1
+        return stats
+
     all_objects = get_all_saved_objects(kibana_url, space_id, headers, object_types, verify_ssl)
     logging.info(f"  Loaded {len(all_objects)} saved objects for reference analysis")
 
@@ -572,6 +583,14 @@ def process_space(deployment_name, kibana_url, space_id, space_name, headers,
                 stats["skipped"] += 1
                 continue
 
+            if dv_id in shared_map:
+                logging.info(
+                    f"    🔗 Shared with other spaces ({', '.join(shared_map[dv_id])}), "
+                    f"leaving untouched: {dv_id}"
+                )
+                stats["skipped"] += 1
+                continue
+
             refs = ref_counts.get(dv_id, 0)
             is_default = dv_id == default_dv_id
 
@@ -595,7 +614,7 @@ def process_space(deployment_name, kibana_url, space_id, space_name, headers,
             space_plan.append(plan_item)
 
     if not space_plan:
-        logging.info(f"  Nothing actionable in space '{space_name}' (all duplicates protected).")
+        logging.info(f"  Nothing actionable in space '{space_name}' (all duplicates protected or shared).")
         return stats
 
     present_cleanup_plan(space_plan, dry_run=dry_run)

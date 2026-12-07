@@ -47,6 +47,7 @@ import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # Deployment details come from a local JSON file (no AWS).
+from shared_objects import get_shared_spaces
 from cluster_config import resolve_deployments, get_headers, DEFAULT_CONFIG_FILE
 # Shared duplicate-identity and protection rules. Kept in one module so this
 # report cannot disagree with what the cleanup tool would actually do.
@@ -436,6 +437,12 @@ def scan_cluster(name, cluster, object_types, progress_info=None, space_filter=N
         id_to_title = {dv["id"]: dv.get("title") for dv in data_views}
         id_to_time_field = {dv["id"]: get_time_field(dv) for dv in data_views}
 
+        shared_map = get_shared_spaces(kibana_url, space_id, headers, verify_ssl)
+        if shared_map is None:
+            _note_problem(f"Space '{space_id}': could not check which data views are "
+                          f"shared with other spaces; do not trust SAFE TO DELETE here")
+            shared_map = {}
+
         for dv_name, ids in duplicates.items():
             reference_counts = get_object_references(
                 ids, kibana_url, space_id, object_types, headers, verify_ssl
@@ -458,6 +465,7 @@ def scan_cluster(name, cluster, object_types, progress_info=None, space_filter=N
                     "duplicate_count": len(ids),
                     "is_default": dv_id == default_dv_id if default_dv_id else False,
                     "is_protected": is_protected(dv_id),
+                    "shared_with": shared_map.get(dv_id, []),
                 })
 
     if progress_info:
@@ -514,6 +522,10 @@ def label_results(all_results):
             # never deleted, so it is never labelled as if it might be.
             if entry.get("is_protected") and not is_keep:
                 entry["action"] = "PROTECTED"
+            elif entry.get("shared_with") and not is_keep:
+                # Shared into other spaces: its reference count only covers
+                # this space, and deleting it is not scoped to this space.
+                entry["action"] = "REVIEW (SHARED)"
             elif is_keep and is_default:
                 entry["action"] = "KEEP (DEFAULT)"
             elif is_keep and reassign_default:
@@ -587,6 +599,7 @@ def print_results(all_results, scan_stats=None):
                     "KEEP": 1,
                     "PROTECTED": 2,
                     "REVIEW (WAS DEFAULT)": 3,
+                    "REVIEW (SHARED)": 3,
                     "REVIEW": 3,
                     "SAFE TO DELETE (WAS DEFAULT)": 4,
                     "SAFE TO DELETE": 4,
@@ -612,6 +625,10 @@ def print_results(all_results, scan_stats=None):
                         tag = "  ← SAFE TO DELETE"
                     elif action == "REVIEW (WAS DEFAULT)":
                         tag = "  ← REVIEW (has refs; currently DEFAULT — cleanup reassigns first)"
+                    elif action == "REVIEW (SHARED)":
+                        spaces_txt = ", ".join(entry.get("shared_with", []))
+                        tag = (f"  ← REVIEW (SHARED with: {spaces_txt} — refs counted in "
+                               f"this space only; cleanup will NOT delete it)")
                     elif action == "REVIEW":
                         tag = "  ← REVIEW (has refs)"
                     elif action == "PROTECTED":
@@ -785,7 +802,7 @@ def export_csv(all_results, output_file):
         "deployment", "space_id", "space_name",
         "data_view_name", "time_field", "data_view_title",
         "data_view_id", "reference_count", "duplicate_count",
-        "is_default", "is_protected", "action"
+        "is_default", "is_protected", "shared_with", "action"
     ]
     with open(output_file, 'w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction='ignore')
