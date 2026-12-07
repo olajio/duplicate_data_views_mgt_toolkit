@@ -67,10 +67,10 @@ def fake_get(url, headers=None, params=None, verify=None, timeout=None, **_):
         return FakeResponse(payload if space == SPACE else {"data_view": []})
     if rest == "data_views/default":
         return FakeResponse({"data_view_id": ""})
-    if rest.startswith("data_views/data_view/"):
+    if rest.startswith("saved_objects/index-pattern/"):
         dv = dict(BY_ID[rest.split("/", 2)[2]])
         dv["timeFieldName"] = "@timestamp"
-        return FakeResponse({"data_view": dv})
+        return FakeResponse({"id": dv["id"], "attributes": dv})
     if rest == "saved_objects/_find":
         return FakeResponse({"saved_objects": [], "total": 0, "page": 1})
     raise AssertionError(f"unexpected GET {url}")

@@ -76,11 +76,11 @@ def fake_kibana(payload, default_id="", time_fields=None):
             return FakeResponse(payload)
         if path == f"/s/{SPACE_ID}/api/data_views/default":
             return FakeResponse({"data_view_id": default_id})
-        detail = re.match(rf"^/s/{re.escape(SPACE_ID)}/api/data_views/data_view/(.+)$", path)
+        detail = re.match(rf"^/s/{re.escape(SPACE_ID)}/api/saved_objects/index-pattern/(.+)$", path)
         if detail:
             dv = dict(by_id[detail.group(1)])
             dv["timeFieldName"] = time_fields.get(dv["id"])
-            return FakeResponse({"data_view": dv})
+            return FakeResponse({"id": dv["id"], "attributes": dv})
         if path == f"/s/{SPACE_ID}/api/saved_objects/_find":
             return FakeResponse({"saved_objects": [], "total": 0, "page": 1})
         raise AssertionError(f"unexpected GET {url}")

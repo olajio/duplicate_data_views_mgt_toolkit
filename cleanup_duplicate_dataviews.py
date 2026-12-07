@@ -192,13 +192,16 @@ def get_data_view_detail(space_id, data_view_id, headers, kibana_url, verify_ssl
     """
     Fetch one data view's full object.
 
-    The list endpoint omits timeFieldName, which is half of the duplicate key,
-    so it has to be read from the per-data-view endpoint.
+    The list endpoint omits timeFieldName, so it is read per data view. This
+    uses the saved objects API, not /api/data_views/data_view/{id}: the latter
+    runs a field_caps query against Elasticsearch, which an API key with only
+    Kibana privileges is refused (HTTP 400 security_exception). Saved objects
+    are read from Kibana's own store and need no index privileges.
     """
-    url = f'{kibana_url}/s/{space_id}/api/data_views/data_view/{data_view_id}'
+    url = f'{kibana_url}/s/{space_id}/api/saved_objects/index-pattern/{data_view_id}'
     response = _request_with_retry("GET", url, headers, verify=verify_ssl)
     if response and response.status_code == 200:
-        return response.json().get('data_view', {})
+        return response.json().get('attributes', {})
     status = response.status_code if response is not None else "no response"
     body = response.text[:200] if response is not None else ""
     logging.warning(
