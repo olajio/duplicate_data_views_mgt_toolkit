@@ -100,9 +100,14 @@ def resolve_deployments(deployment_names=None, config_path=None, verify_ssl=True
 
 
 def get_headers(api_key):
-    """Standard Kibana auth headers."""
+    """
+    Standard Kibana auth headers.
+
+    No Content-Type here on purpose: requests adds application/json itself
+    when a call passes json=. Sending it on body-less GETs makes Kibana try
+    to parse an empty JSON body and answer HTTP 400.
+    """
     return {
         "kbn-xsrf": "true",
-        "Content-Type": "application/json",
         "Authorization": f"ApiKey {api_key}",
     }
