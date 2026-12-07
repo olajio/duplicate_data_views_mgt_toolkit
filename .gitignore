@@ -8,4 +8,4 @@ cleanup_dataviews_*.log
 find_*.csv
 find_*.json
 duplicate_dataviews_*.csv
-duplicate_dataviews_*.log
+duplicate_dataviews_*.json
