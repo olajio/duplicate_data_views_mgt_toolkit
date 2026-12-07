@@ -211,7 +211,7 @@ def get_data_view_detail(space_id, data_view_id, headers, kibana_url, verify_ssl
             return response.json().get('data_view', {})
         logging.warning(
             f"    Could not read data view '{data_view_id}' in space '{space_id}': "
-            f"HTTP {response.status_code}"
+            f"HTTP {response.status_code}: {response.text[:200]}"
         )
     except requests.exceptions.RequestException as e:
         logging.warning(f"    Could not read data view '{data_view_id}' in space '{space_id}': {e}")

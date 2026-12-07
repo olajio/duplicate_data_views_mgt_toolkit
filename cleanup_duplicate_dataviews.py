@@ -199,9 +199,10 @@ def get_data_view_detail(space_id, data_view_id, headers, kibana_url, verify_ssl
     response = _request_with_retry("GET", url, headers, verify=verify_ssl)
     if response and response.status_code == 200:
         return response.json().get('data_view', {})
-    status = response.status_code if response else "no response"
+    status = response.status_code if response is not None else "no response"
+    body = response.text[:200] if response is not None else ""
     logging.warning(
-        f"    Could not read data view '{data_view_id}' in space '{space_id}': HTTP {status}"
+        f"    Could not read data view '{data_view_id}' in space '{space_id}': HTTP {status} {body}"
     )
     return None
 
