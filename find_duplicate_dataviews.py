@@ -156,45 +156,48 @@ def get_object_types():
     ]
 
 
+# Lookups that still failed after retries. The scan carries on, but the report
+# must say so: a skipped space or an unread time field means a partial result.
+SCAN_PROBLEMS = []
+
+
+def _note_problem(message):
+    logging.warning(f"    {message}")
+    SCAN_PROBLEMS.append(message)
+
+
 def get_all_spaces(headers, kibana_url, verify_ssl=True):
     spaces_endpoint = f"{kibana_url}/api/spaces/space"
-    try:
-        response = requests.get(spaces_endpoint, headers=headers, verify=verify_ssl, timeout=30)
-        response.raise_for_status()
+    response = _request_with_retry(spaces_endpoint, headers, verify=verify_ssl)
+    if response is not None and response.status_code == 200:
         spaces = response.json()
         logging.info(f"  Found {len(spaces)} spaces")
         return spaces
-    except requests.exceptions.RequestException as e:
-        logging.error(f"  Failed to retrieve spaces: {e}")
-        return []
+    logging.error("  Failed to retrieve spaces")
+    return []
 
 
 def get_all_dataviews(space_id, headers, kibana_url, verify_ssl=True):
+    """Returns the space's data views, or None if the lookup failed."""
     # Returns id/title/name per data view (verified against production — see
     # tests/fixtures), but not timeFieldName; resolve_time_fields fills that in.
     dataview_url = f'{kibana_url}/s/{space_id}/api/data_views'
-    try:
-        response = requests.get(dataview_url, headers=headers, verify=verify_ssl, timeout=30)
-        if response.status_code == 200:
-            return response.json().get('data_view', [])
-        else:
-            logging.warning(f"    Failed to get data views in space '{space_id}': HTTP {response.status_code}")
-            return []
-    except requests.exceptions.RequestException as e:
-        logging.warning(f"    Failed to get data views in space '{space_id}': {e}")
-        return []
+    response = _request_with_retry(dataview_url, headers, verify=verify_ssl)
+    if response is not None and response.status_code == 200:
+        return response.json().get('data_view', [])
+    status = response.status_code if response is not None else "no response"
+    _note_problem(f"Space '{space_id}' NOT SCANNED: could not list data views ({status})")
+    return None
 
 
 def get_default_dataview_id(space_id, headers, kibana_url, verify_ssl=True):
     default_url = f'{kibana_url}/s/{space_id}/api/data_views/default'
-    try:
-        response = requests.get(default_url, headers=headers, verify=verify_ssl, timeout=15)
-        if response.status_code == 200:
-            data = response.json()
-            return data.get("data_view_id") or None
-        return None
-    except requests.exceptions.RequestException:
-        return None
+    response = _request_with_retry(default_url, headers, verify=verify_ssl, timeout=15)
+    if response is not None and response.status_code == 200:
+        return response.json().get("data_view_id") or None
+    _note_problem(f"Space '{space_id}': could not read the default data view; "
+                  f"'is default' flags for this space may be wrong")
+    return None
 
 
 def get_data_view_detail(space_id, data_view_id, headers, kibana_url, verify_ssl=True):
@@ -208,16 +211,13 @@ def get_data_view_detail(space_id, data_view_id, headers, kibana_url, verify_ssl
     are read from Kibana's own store and need no index privileges.
     """
     url = f'{kibana_url}/s/{space_id}/api/saved_objects/index-pattern/{data_view_id}'
-    try:
-        response = requests.get(url, headers=headers, verify=verify_ssl, timeout=30)
-        if response.status_code == 200:
-            return response.json().get('attributes', {})
-        logging.warning(
-            f"    Could not read data view '{data_view_id}' in space '{space_id}': "
-            f"HTTP {response.status_code}: {response.text[:200]}"
-        )
-    except requests.exceptions.RequestException as e:
-        logging.warning(f"    Could not read data view '{data_view_id}' in space '{space_id}': {e}")
+    response = _request_with_retry(url, headers, verify=verify_ssl)
+    if response is not None and response.status_code == 200:
+        return response.json().get('attributes', {})
+    status = response.status_code if response is not None else "no response"
+    body = response.text[:200] if response is not None else ""
+    _note_problem(f"Space '{space_id}': time field of data view '{data_view_id}' "
+                  f"is UNKNOWN (HTTP {status} {body}); its time-field flag is unreliable")
     return None
 
 
@@ -421,7 +421,7 @@ def scan_cluster(name, cluster, object_types, progress_info=None, space_filter=N
                 )
 
         data_views = get_all_dataviews(space_id, headers, kibana_url, verify_ssl)
-        if not data_views:
+        if not data_views:  # None = lookup failed (already recorded); [] = empty space
             continue
 
         # timeFieldName is half the duplicate key but absent from the list
@@ -657,6 +657,12 @@ def print_results(all_results, scan_stats=None):
 
 
 def _print_scan_stats(scan_stats):
+    if SCAN_PROBLEMS:
+        print(f"{'─' * 90}")
+        print(f"  ⚠️  INCOMPLETE SCAN — {len(SCAN_PROBLEMS)} lookup(s) failed after retries:")
+        for problem in SCAN_PROBLEMS:
+            print(f"      - {problem}")
+        print("      Re-run before acting on this report.")
     print(f"{'─' * 90}")
     total = scan_stats.get("total", 0)
     clean = scan_stats.get("clean", 0)

@@ -153,19 +153,20 @@ def get_all_dataviews(space_id, headers, kibana_url, verify_ssl=True):
     # tests/fixtures), but not timeFieldName; resolve_time_fields fills that in.
     url = f'{kibana_url}/s/{space_id}/api/data_views'
     response = _request_with_retry("GET", url, headers, verify=verify_ssl)
-    if response and response.status_code == 200:
+    if response is not None and response.status_code == 200:
         return response.json().get('data_view', [])
+    logging.warning(f"  Could not list data views in space '{space_id}' after retries — "
+                    f"space NOT processed")
     return []
 
 
 def get_default_dataview_id(space_id, headers, kibana_url, verify_ssl=True):
     url = f'{kibana_url}/s/{space_id}/api/data_views/default'
-    try:
-        response = requests.get(url, headers=headers, verify=verify_ssl, timeout=15)
-        if response.status_code == 200:
-            return response.json().get("data_view_id") or None
-    except requests.exceptions.RequestException:
-        pass
+    response = _request_with_retry("GET", url, headers, verify=verify_ssl, timeout=15)
+    if response is not None and response.status_code == 200:
+        return response.json().get("data_view_id") or None
+    logging.warning(f"  Could not read the default data view for space '{space_id}' "
+                    f"after retries; a duplicate that is the default may not be detected")
     return None
 
 
